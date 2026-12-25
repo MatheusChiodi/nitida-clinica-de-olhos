@@ -37,7 +37,7 @@ const mapaCircular = () => {
  */
 export const aluminioTorneado = () => {
   const m = new THREE.MeshPhysicalMaterial({
-    color: '#c3ccd2',
+    color: '#a3aeb6',
     metalness: 1,
     roughness: 0.34,
     anisotropy: 0.72,
@@ -117,9 +117,9 @@ export const tampo = () => {
   const grao = (cor: boolean) => {
     const r = sorteio(99);
     return pintar(n, n, (c) => {
-      c.fillStyle = cor ? '#d3dce1' : 'rgb(255,128,0)';
+      c.fillStyle = cor ? '#8fa1ac' : 'rgb(255,128,0)';
       c.fillRect(0, 0, n, n);
-      const tons = cor ? ['#b4c1c9', '#eef3f5', '#94a5af', '#c2cdd3'] : ['rgb(255,96,0)', 'rgb(255,150,0)', 'rgb(255,86,0)', 'rgb(255,140,0)'];
+      const tons = cor ? ['#74889a', '#bccad2', '#556a77', '#8296a1'] : ['rgb(255,96,0)', 'rgb(255,150,0)', 'rgb(255,86,0)', 'rgb(255,140,0)'];
       for (let i = 0; i < 15000; i++) {
         const x = r() * n, y = r() * n, a = r() * 6.3;
         const t = 0.5 + r() * r() * 2.6, k = Math.floor(r() * r() * 4);

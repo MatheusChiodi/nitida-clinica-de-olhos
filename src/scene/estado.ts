@@ -22,6 +22,8 @@ export const estado = {
   lenteOculos: new Vector3(),
   foco: new Vector3(0, 0, 12),
   bokeh: 2,
+  /** Sem suavização: usado só para fotografar e medir a cena (`?medir`). */
+  direto: false,
   acordar: () => {},
 };
 

@@ -24,14 +24,15 @@ export const Mesa = () => {
   const raiz = useRef<THREE.Group>(null);
   const luz = useRef<THREE.DirectionalLight>(null);
   const pecas = useMemo(() => {
-    const papel = new THREE.MeshPhysicalMaterial({ map: cartao(), roughness: 0.78, sheen: 0.15, sheenRoughness: 0.8 });
+    const papel = new THREE.MeshPhysicalMaterial({ map: cartao(), roughness: 0.78, envMapIntensity: 0.34 });
     const aco = acoPolido();
-    aco.color.set('#ffffff');
     aco.map = regua();
+    aco.color.set('#b9c4cb');
+    aco.envMapIntensity = 0.6;
     aco.roughness = 0.36;
     aco.metalness = 0.85;
     return {
-      tampo: tampo(),
+      tampo: Object.assign(tampo(), { envMapIntensity: 0.24 }),
       papel,
       folha: folha(1.48, 2.07),
       regua: aco,
@@ -43,10 +44,16 @@ export const Mesa = () => {
     };
   }, []);
 
-  useFrame(() => {
-    const { exame, otica, agenda } = estado.p;
-    const visivel = exame > 0.999 || otica > 0 || agenda > 0;
+  useFrame(({ scene }) => {
+    const { otica, agenda } = estado.p;
+    const visivel = otica > 0 || agenda > 0;
     raiz.current!.visible = visivel;
+    // envMapIntensity só vale com o mapa no material, não com o da cena.
+    if (scene.environment && pecas.tampo.envMap !== scene.environment)
+      raiz.current!.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshPhysicalMaterial | undefined;
+        if (m?.isMeshPhysicalMaterial) m.envMap = scene.environment;
+      });
     luz.current!.shadow.autoUpdate = visivel;
   });
 
@@ -57,7 +64,7 @@ export const Mesa = () => {
         ref={luz}
         target={pecas.alvo}
         position={[LUGAR.x - 4.6, MESA_Y + 5.6, LUGAR.z - 2.4]}
-        intensity={3.1}
+        intensity={2.9}
         color="#fff6ea"
         castShadow
         shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
@@ -73,11 +80,11 @@ export const Mesa = () => {
       />
       <group ref={raiz}>
         <RoundedBox args={[26, 0.4, 13]} radius={0.06} smoothness={4} position={[0, MESA_Y - 0.2, 10]} material={pecas.tampo} receiveShadow />
-        <mesh geometry={pecas.folha} material={pecas.papel} position={[LUGAR.x - 0.5, MESA_Y, LUGAR.z + 0.35]} rotation={[0, 0.34, 0]} castShadow receiveShadow />
-        <mesh material={pecas.regua} position={[LUGAR.x + 0.95, MESA_Y + 0.008, LUGAR.z + 0.72]} rotation={[0, -0.42, 0]} castShadow receiveShadow>
+        <mesh geometry={pecas.folha} material={pecas.papel} position={[LUGAR.x + 0.42, MESA_Y, LUGAR.z + 0.2]} rotation={[0, -0.22, 0]} castShadow receiveShadow />
+        <mesh material={pecas.regua} position={[LUGAR.x - 0.15, MESA_Y + 0.008, LUGAR.z + 0.98]} rotation={[0, 0.16, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.62, 0.014, 0.174]} />
         </mesh>
-        <group position={[LUGAR.x + 1.0, MESA_Y + 0.002, LUGAR.z + 0.05]} rotation={[-Math.PI / 2, 0, 0]}>
+        <group position={[LUGAR.x + 1.42, MESA_Y + 0.002, LUGAR.z - 0.35]} rotation={[-Math.PI / 2, 0, 0]}>
           <mesh geometry={pecas.aro} material={pecas.aco} castShadow receiveShadow />
           <mesh geometry={pecas.lente} material={pecas.vidro} position={[0, 0, 0.02]} />
         </group>
@@ -85,8 +92,8 @@ export const Mesa = () => {
           position={[LUGAR.x, MESA_Y + 0.012, LUGAR.z]}
           scale={3.4}
           far={0.5}
-          blur={1.3}
-          opacity={0.5}
+          blur={1.1}
+          opacity={0.78}
           resolution={quality === 'high' ? 512 : 256}
           color="#1d3341"
         />

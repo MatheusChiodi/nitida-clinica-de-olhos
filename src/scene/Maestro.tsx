@@ -43,7 +43,7 @@ export const Maestro = () => {
     estado.aspecto = a;
     estado.retrato = a < 1;
     const c = cameraInicial(a);
-    if (a >= 1) estado.abertura.set(c.x + 0.52 * a, 2.1, 12);
+    if (a >= 1) estado.abertura.set(c.x + 0.98 * a, 2.15, 12);
     else estado.abertura.set(0, c.y + c.alturaVisivel * 0.4 * 0.21, 12);
     invalidate();
   }, [size, invalidate]);
@@ -52,6 +52,10 @@ export const Maestro = () => {
     const passo = Math.min(dt, 0.05);
     let mexendo = false;
     const seguir = (de: number, para: number, vel: number) => {
+      if (estado.direto) {
+        if (de !== para) mexendo = true;
+        return para;
+      }
       const n = THREE.MathUtils.damp(de, para, vel, passo);
       if (Math.abs(n - para) < 1e-4) return para;
       mexendo = true;
@@ -63,7 +67,7 @@ export const Maestro = () => {
     estado.ponteiroSuave.y = seguir(estado.ponteiroSuave.y, estado.ponteiro.y, 4);
     estado.escolhaSuave = seguir(estado.escolhaSuave, estado.escolha, 7);
     if (estado.entrada < 1) {
-      estado.entrada = Math.min(1, estado.entrada + passo / 1.9);
+      estado.entrada = Math.min(1, estado.entrada + (estado.direto ? 1 : passo / 1.9));
       mexendo = true;
     }
 
@@ -86,21 +90,21 @@ export const Maestro = () => {
       const fim = LINHAS[retrato ? 3 : 6];
       const x = mistura(mistura(inicio.x, abertura.x, alinha), 0, le);
       const y = mistura(mistura(inicio.y, abertura.y, alinha), fim.y + (retrato ? 0.4 : 1.15), le);
-      atual.pos.set(x, y, mistura(20, retrato ? 9.4 : 8.6 * Math.max(1, 1.55 / aspecto), cruza));
+      atual.pos.set(x, y, mistura(20, retrato ? 9.4 : Math.min(11.2, 10.6 * Math.max(1, 1.55 / aspecto)), cruza));
       atual.olhar.set(x, y, 0);
     }
 
     // 3. Desce para a mesa atrás dos óculos.
     if (p.otica > 0) {
       const q = p.otica;
-      const lado = retrato ? 0 : 0.42 * Math.min(aspecto, 1.9) * 0.62;
+      const lado = retrato ? 0 : 0.33 * Math.min(aspecto, 1.9);
       const baixo = retrato ? -0.62 : 0;
       const k = trecho(q, 0.2, 0.68);
       const orbita = trecho(q, 0.62, 1);
       atual.pos.set(
         mistura(1.5, mistura(-0.35, 0.35, orbita), k) - lado * 0.8,
         MESA_Y + mistura(3.5, mistura(1.05, 0.72, orbita), k),
-        LUGAR.z + mistura(4.6, mistura(3.4, 2.75, orbita), k)
+        LUGAR.z + mistura(4.6, mistura(3.8, 3.5, orbita), k)
       );
       atual.olhar.set(LUGAR.x - lado, MESA_Y + mistura(2.4, 0.17, k) + baixo, LUGAR.z - 0.1);
       atual.fov = retrato ? fovPara(aspecto) * 0.98 : mistura(30, 25, orbita);

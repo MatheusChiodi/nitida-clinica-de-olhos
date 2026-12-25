@@ -17,7 +17,8 @@ export const vidro = () =>
     ior: 1.6,
     iridescence: 0.55,
     iridescenceIOR: 1.38,
-    iridescenceThicknessRange: [180, 260],
+    iridescenceThicknessMinimum: 180,
+    iridescenceThicknessMaximum: 260,
     envMapIntensity: 0.9,
   });
 
@@ -45,7 +46,7 @@ export const LenteDeProva = () => {
       trava: anel(RAIO_LENTE - 0.045, RAIO_LENTE + 0.004, 0.03, 0.07, 0.01, 128),
       haste: juntar([
         varrer(curva([0, 0, 0], [0.4, 0, 0], [1.1, 0, 0]), () => [0.045, 0.045], 24, 20),
-        tornear([[0.001, 0.09], [0.07, 0.085], [0.085, 0.07], [0.085, -0.07], [0.07, -0.085], [0.001, -0.09]], 40),
+        tornear([[0.001, -0.09], [0.07, -0.085], [0.085, -0.07], [0.085, 0.07], [0.07, 0.085], [0.001, 0.09]], 40),
       ]),
       punho: varrer(curva([1.0, 0, 0], [2.4, 0, 0], [6.5, 0, 0]), (t) => {
         const k = 0.105 + 0.03 * Math.sin(Math.min(1, t * 2.2) * Math.PI * 0.5);
@@ -74,7 +75,7 @@ export const LenteDeProva = () => {
 
     // Ponto da parede que a lente mostra; dele sai a posição no plano da lente.
     const wx = mistura(11, -1.7, e) + (px.x * 4.4) * e + desce * 1.6;
-    const wy = mistura(-3.5, 3.9, e) + (px.y * 3.0) * e - desce * 3.4;
+    const wy = mistura(-3.5, 3.55, e) + (px.y * 3.0) * e - desce * 3.4;
     const k = (cam.z - PLANO_LENTE) / cam.z;
     alvo.set(cam.x + (wx - cam.x) * k, cam.y + (wy - cam.y) * k, PLANO_LENTE + 0.7);
 

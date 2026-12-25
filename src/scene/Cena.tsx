@@ -39,6 +39,15 @@ const Estudio = () => (
   </Environment>
 );
 
+/** Luz do examinador: some quando a cena desce para a mesa, que tem luz própria. */
+const LuzDaSala = () => {
+  const luz = useRef<THREE.DirectionalLight>(null);
+  useFrame(() => {
+    luz.current!.intensity = estado.p.otica > 0 || estado.p.agenda > 0 ? 0 : 0.7;
+  });
+  return <directionalLight ref={luz} position={[-7, 9, 21]} intensity={0.7} color="#fff8ef" />;
+};
+
 const Efeitos = () => {
   const dof = useRef<DepthOfFieldEffect>(null);
   useFrame(() => {
@@ -51,9 +60,9 @@ const Efeitos = () => {
   return (
     <EffectComposer multisampling={4}>
       <DepthOfField ref={dof} focusRange={2} bokehScale={2} resolutionScale={0.5} />
-      <Bloom mipmapBlur intensity={0.22} luminanceThreshold={1.6} luminanceSmoothing={0.4} />
+      <Bloom mipmapBlur intensity={0.22} luminanceThreshold={3} luminanceSmoothing={0.4} />
       <Vignette offset={0.32} darkness={0.32} />
-      <ToneMapping mode={ToneMappingMode.AGX} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <SMAA />
     </EffectComposer>
   );
@@ -83,17 +92,20 @@ export default function Cena({ aoFicarPronta, ativa }: { aoFicarPronta: () => vo
       camera={{ fov: 28, near: 0.05, far: 90, position: [0, 2, 20] }}
       gl={{ antialias: !alta, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
-        gl.toneMapping = alta ? THREE.NoToneMapping : THREE.AgXToneMapping;
+        gl.toneMapping = alta ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = EXPOSICAO;
         gl.transmissionResolutionScale = 0.6;
-        if (import.meta.env.DEV || location.search.includes('medir')) Object.assign(window, { __gl: gl, __estado: estado });
+        if (new URLSearchParams(location.search).has('medir')) {
+          estado.direto = true;
+          Object.assign(window, { __gl: gl, __estado: estado });
+        }
       }}
     >
       <Suspense fallback={null}>
         <Maestro />
         <Estudio />
         <Parede />
-        <directionalLight position={[-7, 9, 21]} intensity={1.6} color="#fff8ef" />
+        <LuzDaSala />
         <LenteDeProva />
         <Foroptero />
         <Mesa />

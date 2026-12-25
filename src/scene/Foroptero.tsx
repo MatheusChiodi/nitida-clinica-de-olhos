@@ -22,20 +22,14 @@ const LENTES = [
 
 const disco = () => {
   const forma = new THREE.Shape();
-  const dentes = 132;
-  for (let i = 0; i <= dentes * 4; i++) {
-    const a = (i / (dentes * 4)) * Math.PI * 2;
-    const r = i % 4 < 2 ? FORA : FORA - 0.055;
-    if (i === 0) forma.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-    else forma.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-  }
+  forma.absarc(0, 0, FORA, 0, Math.PI * 2, false);
   for (let i = 0; i < ABERTURAS; i++) {
     const furo = new THREE.Path();
     furo.absarc(Math.cos(i * PASSO) * RAIO_RODA, Math.sin(i * PASSO) * RAIO_RODA, RAIO_LENTE + 0.13, 0, Math.PI * 2, true);
     forma.holes.push(furo);
   }
   const g = new THREE.ExtrudeGeometry(forma, {
-    depth: FRENTE * 2 - 0.05, bevelEnabled: true, bevelSize: 0.022, bevelThickness: 0.025, bevelSegments: 3, curveSegments: 64,
+    depth: FRENTE * 2 - 0.05, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.025, bevelSegments: 2, curveSegments: 160,
   });
   g.translate(0, 0, -FRENTE + 0.025);
   // UV em plano para o mapa de direção da escova.
@@ -64,7 +58,7 @@ export const Foroptero = () => {
         [1.25, FRENTE], [1.25, 0.3], [1.2, 0.35], [0.86, 0.35], [0.82, 0.39], [0.82, 0.72], [0.76, 0.78], [0.3, 0.78], [0.27, 0.74], [0.001, 0.74],
       ].reverse() as [number, number][], 96),
       parafuso: juntar([
-        tornear([[0.001, 0.05], [0.066, 0.05], [0.082, 0.034], [0.082, 0]], 32),
+        tornear([[0.082, 0], [0.082, 0.034], [0.066, 0.05], [0.03, 0.05], [0.026, 0.02], [0.001, 0.02]], 32),
       ]),
       aluminio: aluminioTorneado(),
       aco: acoPolido(),

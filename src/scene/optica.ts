@@ -41,7 +41,7 @@ vec3 corParede(vec2 p, float lod, float borda) {
   float d = caixaQuadro(p, 0.22);
   // Parede pintada: janela à esquerda, queda de luz para o chão, luz do quadro vazando.
   float janela = exp(-pow((p.x + 15.0) * 0.055, 2.0) - pow((p.y - 5.0) * 0.05, 2.0));
-  vec3 c = vec3(0.60, 0.69, 0.75) * (0.50 + 0.72 * janela + 0.012 * p.y);
+  vec3 c = vec3(0.57, 0.74, 0.87) * (0.62 + 0.66 * janela + 0.012 * p.y);
   c += vec3(0.80, 0.90, 1.0) * 0.17 * exp(-max(d, 0.0) * 0.62);
   c *= 1.0 - 0.34 * exp(-pow(max(caixaQuadro(p + vec2(-0.22, 0.42), 0.4), 0.0) * 2.1, 2.0));
   c *= 0.985 + 0.03 * ruidoP(p * 9.0) * step(lod, 1.5);
@@ -50,7 +50,7 @@ vec3 corParede(vec2 p, float lod, float borda) {
   c = mix(c, moldura, smoothstep(borda, -borda, d - 0.16));
   // Acrílico aceso por trás, um pouco mais forte no centro.
   vec3 papel = textureLod(uQuadro, p / (MEIO * 2.0) + 0.5, lod).rgb;
-  papel *= vec3(1.26, 1.33, 1.38) * (1.0 - 0.10 * dot(p / MEIO, p / MEIO) * 0.5);
+  papel *= vec3(1.75, 1.92, 2.0) * (1.0 - 0.10 * dot(p / MEIO, p / MEIO) * 0.5);
   c = mix(c, papel, smoothstep(borda, -borda, d));
   return c;
 }
@@ -87,8 +87,7 @@ export const materialParede = () =>
       uniform float uDesfoque;
       ${PAREDE_GLSL}
       void main() {
-        float beira = 1.0;
-        gl_FragColor = vec4(paredeDesfocada(vP, uDesfoque, ${alta ? 44 : 22}) * beira, 1.0);
+        gl_FragColor = vec4(paredeDesfocada(vP, uDesfoque, ${alta ? 44 : 22}) + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.014, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -103,15 +102,18 @@ export type Optica = {
   uPrisma: { value: THREE.Vector2 };
   /** Quanto do que se vê pela lente vem do traçado até a parede. */
   uMistura: { value: number };
+  /** Dispersão: quanto o índice muda do vermelho ao azul. */
+  uDispersao: { value: number };
 };
 
-export const novaOptica = (raio: number, potencia: number, turvo: number, mistura = 1): Optica => ({
+export const novaOptica = (raio: number, potencia: number, turvo: number, mistura = 1, dispersao = 0.075): Optica => ({
   uCentro: { value: new THREE.Vector3() },
   uRaio: { value: raio },
   uPotencia: { value: potencia },
   uTurvo: { value: turvo },
   uPrisma: { value: new THREE.Vector2() },
   uMistura: { value: mistura },
+  uDispersao: { value: dispersao },
 });
 
 /**
@@ -131,13 +133,13 @@ export const aplicarOptica = (material: THREE.MeshPhysicalMaterial, optica: Opti
         `#include <clipping_planes_pars_fragment>
         varying vec3 vMundo;
         uniform vec3 uCentro;
-        uniform float uRaio, uPotencia, uTurvo, uMistura;
+        uniform float uRaio, uPotencia, uTurvo, uMistura, uDispersao;
         uniform vec2 uPrisma;
         ${PAREDE_GLSL}
         vec2 raioNaParede(vec3 dir, float indice) {
           vec2 r = (vMundo - uCentro).xy;
           float k = length(r) / uRaio;
-          vec2 desvio = -r * uPotencia * indice * (1.0 + 0.35 * k * k);
+          vec2 desvio = -r * uPotencia * indice * (1.0 + uDispersao * 4.5 * k * k);
           // Borda lapidada: o prisma do bisel joga o raio para fora.
           float bisel = smoothstep(0.905, 0.995, k);
           desvio += normalize(r + 1e-5) * bisel * bisel * 0.55 * indice;
@@ -152,9 +154,9 @@ export const aplicarOptica = (material: THREE.MeshPhysicalMaterial, optica: Opti
           float k = length((vMundo - uCentro).xy) / uRaio;
           vec3 visto;
           #define AMOSTRA(i) paredeDesfocada(raioNaParede(dir, i), uTurvo, ${alta ? 16 : 9})
-          visto.r = AMOSTRA(0.93).r;
+          visto.r = AMOSTRA(1.0 - uDispersao).r;
           visto.g = AMOSTRA(1.0).g;
-          visto.b = AMOSTRA(1.08).b;
+          visto.b = AMOSTRA(1.0 + uDispersao).b;
           // Absorção do vidro cresce com o caminho dentro dele, junto da borda.
           visto *= mix(vec3(0.955, 0.975, 0.975), vec3(0.50, 0.66, 0.70), smoothstep(0.80, 1.0, k) * 0.75);
           float f = 0.04 + 0.96 * pow(1.0 - saturate(dot(normalize(vNormal), normalize(vViewPosition))), 5.0);

@@ -23,7 +23,7 @@ const aro = () => {
     const canaleta = 0.005 * Math.max(0, -Math.cos(a)) ** 8;
     p.push([RAIO + 0.009 + Math.cos(a) * 0.0115 + canaleta, Math.sin(a) * 0.0165]);
   }
-  return tornear(p.reverse(), 128);
+  return tornear(p, 128);
 };
 
 const haste = (lado: 1 | -1) => {
@@ -45,7 +45,7 @@ const haste = (lado: 1 | -1) => {
 
 const cilindro = (raio: number, alto: number, y: number) => {
   const c = 0.0025;
-  const g = tornear([[0.0001, alto / 2], [raio - c, alto / 2], [raio, alto / 2 - c], [raio, -alto / 2 + c], [raio - c, -alto / 2], [0.0001, -alto / 2]], 28);
+  const g = tornear([[0.0001, -alto / 2], [raio - c, -alto / 2], [raio, -alto / 2 + c], [raio, alto / 2 - c], [raio - c, alto / 2], [0.0001, alto / 2]], 28);
   g.rotateX(-Math.PI / 2);
   g.translate(0, y, 0);
   return g;
@@ -58,12 +58,12 @@ export const Oculos = () => {
   const lenteFinal = useRef<THREE.Mesh>(null);
 
   const pecas = useMemo(() => {
-    const vidro = (mistura: number) => {
+    const vidro = (mistura: number, reflexo: number) => {
       const m = new THREE.MeshPhysicalMaterial({
         color: '#f4fafb', roughness: 0.015, transmission: 1, thickness: 0.05, ior: 1.6, dispersion: 0.4,
-        iridescence: 0.35, iridescenceIOR: 1.38, iridescenceThicknessRange: [180, 240], envMapIntensity: 0.55,
+        iridescence: 0.35, iridescenceIOR: 1.38, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 240, envMapIntensity: reflexo,
       });
-      const o = novaOptica(RAIO, -0.42, 0, mistura);
+      const o = novaOptica(RAIO, -0.95, 0, mistura, 0.018);
       return { m: aplicarOptica(m, o), o };
     };
     const plaqueta = new THREE.SphereGeometry(1, 28, 20);
@@ -90,11 +90,11 @@ export const Oculos = () => {
       plaqueta,
       hasteE: haste(1),
       hasteD: haste(-1),
-      vidroA: vidro(0),
-      vidroB: vidro(0),
+      vidroA: vidro(0, 0.75),
+      vidroB: vidro(0, 0.3),
       metal: (() => {
         const m = acoPolido();
-        m.color.set('#aeb9c1');
+        m.color.set('#9aa5ad');
         m.roughness = 0.24;
         return m;
       })(),
@@ -108,7 +108,7 @@ export const Oculos = () => {
     };
   }, []);
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const { otica, agenda } = estado.p;
     const g = grupo.current!;
     // Descida guiada pela rolagem: chega de lado, abre as hastes, assenta.
@@ -116,7 +116,7 @@ export const Oculos = () => {
     const abre = trecho(otica, 0.28, 0.58);
     const voo = 1 - cai;
     g.position.set(LUGAR.x + voo * 0.5, LUGAR.y + voo * 2.6, LUGAR.z - voo * 0.5);
-    g.rotation.set(voo * 0.85, 0.5 - voo * 1.7 - trecho(agenda, 0, 0.9) * 0.28, voo * -0.5);
+    g.rotation.set(voo * 0.85, -0.46 + voo * 1.7 + trecho(agenda, 0, 0.9) * 0.3, voo * 0.5);
     esquerda.current!.rotation.y = mistura(1.5, 0.035, abre);
     direita.current!.rotation.y = mistura(-1.42, -0.035, abre);
     g.updateWorldMatrix(true, true);
@@ -125,6 +125,10 @@ export const Oculos = () => {
     const { o } = pecas.vidroB;
     o.uCentro.value.copy(estado.lenteOculos);
     o.uMistura.value = trecho(agenda, 0.35, 0.8);
+    // Prisma: centraliza na lente as quatro linhas grandes do quadro.
+    const l = estado.lenteOculos, c = camera.position;
+    const k = l.z / (c.z - l.z);
+    o.uPrisma.value.set(-(l.x + (l.x - c.x) * k), 1.45 - (l.y + (l.y - c.y) * k));
   });
 
   const alta = quality === 'high';

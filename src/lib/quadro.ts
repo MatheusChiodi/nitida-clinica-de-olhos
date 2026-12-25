@@ -12,7 +12,7 @@ export const LINHAS = [
   { texto: 'ÚLTIMA', caixa: 1.15, y: -1.05, acuidade: '0,3' },
   { texto: 'LINHA', caixa: 0.88, y: -2.5, acuidade: '0,4' },
   { texto: 'SEM PRESSA', caixa: 0.52, y: -3.62, acuidade: '0,6' },
-  { texto: 'A GENTE TROCA AS LENTES', caixa: 0.32, y: -4.42, acuidade: '0,8' },
+  { texto: 'A GENTE TROCA AS LENTES', caixa: 0.3, y: -4.42, acuidade: '0,8' },
   { texto: 'E VOCÊ DIZ QUAL É MELHOR', caixa: 0.23, y: -5.08, acuidade: '1,0' },
 ];
 
