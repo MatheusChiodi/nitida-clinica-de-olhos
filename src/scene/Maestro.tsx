@@ -20,6 +20,8 @@ export const Maestro = () => {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const invalidate = useThree((s) => s.invalidate);
   const size = useThree((s) => s.size);
+  const setDpr = useThree((s) => s.setDpr);
+  const ritmo = useMemo(() => ({ quadros: 0, soma: 0, continuo: false, reduzido: false }), []);
   const [atual, outra] = useMemo(() => [pose(), pose()], []);
 
   useEffect(() => {
@@ -43,6 +45,8 @@ export const Maestro = () => {
     estado.aspecto = a;
     estado.retrato = a < 1;
     const c = cameraInicial(a);
+    const texto = document.querySelector<HTMLElement>('.otica-textos');
+    if (texto) estado.livreOtica = Math.min(0.36, (texto.offsetHeight - 72) / 2 / size.height);
     if (a >= 1) estado.abertura.set(c.x + 0.98 * a, 2.15, 12);
     else estado.abertura.set(0, c.y + c.alturaVisivel * 0.4 * 0.21, 12);
     invalidate();
@@ -100,7 +104,7 @@ export const Maestro = () => {
     if (p.otica > 0) {
       const q = p.otica;
       const lado = retrato ? 0 : 0.33 * Math.min(aspecto, 1.9);
-      const baixo = retrato ? -0.62 : 0;
+      const baixo = retrato ? -estado.livreOtica * 7 * Math.tan((base * Math.PI) / 360) : 0;
       const k = trecho(q, 0.2, 0.68);
       const orbita = trecho(q, 0.62, 1);
       atual.pos.set(
@@ -143,6 +147,18 @@ export const Maestro = () => {
     else estado.foco.set(camera.position.x, camera.position.y, mistura(12, 0, trecho(e, 0.76, 0.88)));
     estado.bokeh = naMesa ? 3 : 1.6;
 
+    // Máquina sem fôlego: baixa a resolução uma vez, em vez de engasgar na rolagem.
+    if (ritmo.continuo && !ritmo.reduzido && !estado.direto && dt < 0.25) {
+      ritmo.soma += dt;
+      if (++ritmo.quadros === 45) {
+        if (ritmo.soma / 45 > 0.024) {
+          ritmo.reduzido = true;
+          setDpr(1);
+        }
+        ritmo.quadros = ritmo.soma = 0;
+      }
+    }
+    ritmo.continuo = mexendo;
     if (mexendo) invalidate();
   }, -1);
 

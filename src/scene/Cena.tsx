@@ -69,10 +69,12 @@ const Efeitos = () => {
 };
 
 /** Avisa a página depois que o primeiro quadro foi de fato desenhado. */
-const Pronto = ({ aoFicar }: { aoFicar: () => void }) => {
+const Pronto = ({ aoFicar, ativa }: { aoFicar: () => void; ativa: boolean }) => {
   const quadros = useRef(0);
   const invalidate = useThree((s) => s.invalidate);
-  useEffect(() => invalidate(), [invalidate]);
+  useEffect(() => {
+    if (ativa) invalidate();
+  }, [invalidate, ativa]);
   useFrame(() => {
     if (++quadros.current === 3) aoFicar();
     if (quadros.current < 3) {
@@ -110,7 +112,7 @@ export default function Cena({ aoFicarPronta, ativa }: { aoFicarPronta: () => vo
         <Foroptero />
         <Mesa />
         {alta && <Efeitos />}
-        <Pronto aoFicar={aoFicarPronta} />
+        <Pronto aoFicar={aoFicarPronta} ativa={ativa} />
       </Suspense>
     </Canvas>
   );

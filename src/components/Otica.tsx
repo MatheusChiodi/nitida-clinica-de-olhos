@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const ITENS = [
-  { nome: 'Armação Fio, aço escovado', preco: 'R$ 540' },
+  { nome: 'Armação Fio, de aço', preco: 'R$ 540' },
   { nome: 'Armação Fio, infantil', preco: 'R$ 390' },
-  { nome: 'Par de lentes, visão simples', preco: 'R$ 320' },
-  { nome: 'Par de lentes, multifocais', preco: 'R$ 1.180' },
+  { nome: 'Lentes de visão simples', preco: 'R$ 320' },
+  { nome: 'Lentes multifocais', preco: 'R$ 1.180' },
   { nome: 'Ajuste de haste e plaqueta', preco: 'Sem custo' },
 ];
 

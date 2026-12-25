@@ -57,6 +57,8 @@ vec3 corParede(vec2 p, float lod, float borda) {
 /** Disco de amostras: desfoque de lente fotográfica, não de caixa. */
 vec3 paredeDesfocada(vec2 p, float r, int n) {
   if (r < 0.004) return corParede(p, 0.0, 0.006 + fwidth(p.x));
+  // Longe do quadro a parede já é lisa: uma amostra basta.
+  if (caixaQuadro(p, 0.22) > r + 0.8) return corParede(p, 2.0, 0.01);
   float lod = max(0.0, log2(r * uDensidade * 2.6 / sqrt(float(n))));
   float borda = 0.01 + r * 1.6 / sqrt(float(n));
   vec3 soma = vec3(0.0);

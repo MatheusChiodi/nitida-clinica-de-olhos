@@ -16,6 +16,8 @@ export const estado = {
   escolhaSuave: 0,
   retrato: false,
   aspecto: 1.6,
+  /** Em tela de pé, centro da área livre acima do texto da ótica (fração da altura). */
+  livreOtica: 0.18,
   /** Centro da abertura ativa do foróptero. */
   abertura: new Vector3(-1.5, 1.7, 12),
   /** Centro da lente dos óculos usada no enquadramento final. */

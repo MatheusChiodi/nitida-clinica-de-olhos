@@ -38,7 +38,11 @@ export const Agenda = ({ motivoInicial }: { motivoInicial: string }) => {
   }, [motivoInicial]);
 
   useEffect(() => {
-    if (mudou.current) titulo.current?.focus({ preventScroll: true });
+    const t = titulo.current;
+    if (!mudou.current || !t) return;
+    t.focus({ preventScroll: true });
+    const { top } = t.getBoundingClientRect();
+    if (top < 80 || top > window.innerHeight * 0.7) t.scrollIntoView({ block: 'start' });
   }, [passo]);
 
   const ir = (p: number) => {
