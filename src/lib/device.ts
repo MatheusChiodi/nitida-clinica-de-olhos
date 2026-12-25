@@ -11,10 +11,11 @@ const canUseWebGL = () => {
 export const hasWebGL = canUseWebGL();
 
 /** Phones and modest machines get fewer effects and a lower pixel ratio. */
+const forced = new URLSearchParams(window.location.search).get('q');
 export const quality: Quality =
-  window.matchMedia('(pointer: coarse)').matches ||
-  window.innerWidth < 900 ||
-  (navigator.hardwareConcurrency ?? 8) <= 4
+  forced === 'high' || forced === 'low' ? forced : window.matchMedia('(pointer: coarse)').matches ||
+      window.innerWidth < 900 ||
+      (navigator.hardwareConcurrency ?? 8) <= 4
     ? 'low'
     : 'high';
 
