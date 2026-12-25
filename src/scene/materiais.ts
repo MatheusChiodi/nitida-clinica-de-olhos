@@ -209,3 +209,19 @@ export const cartao = () =>
     c.font = '500 26px "Atkinson Next"';
     c.fillText('Segure a 40 centímetros dos olhos.', 84, 1340);
   }, true);
+
+/**
+ * Máscara da luz principal da mesa: o desenho de uma janela, em baixa
+ * resolução de propósito para a sombra dos caixilhos sair macia.
+ */
+export const luzDeJanela = () => {
+  const t = pintar(48, 48, (c) => {
+    c.fillStyle = '#4c5157';
+    c.fillRect(0, 0, 48, 48);
+    c.fillStyle = '#ffffff';
+    for (const x of [3, 18, 33]) for (const y of [2, 25]) c.fillRect(x, y, 12, 20);
+  });
+  t.generateMipmaps = false;
+  t.minFilter = THREE.LinearFilter;
+  return t;
+};

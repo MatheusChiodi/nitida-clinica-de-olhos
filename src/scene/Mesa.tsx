@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { quality } from '../lib/device';
 import { estado, MESA_Y } from './estado';
 import { anel, lente } from './geometria';
-import { acoPolido, cartao, regua, tampo } from './materiais';
+import { acoPolido, cartao, luzDeJanela, regua, tampo } from './materiais';
 import { LUGAR, Oculos } from './Oculos';
 
 /** Folha com espessura e uma curvatura quase imperceptível, como papel de verdade. */
@@ -22,7 +22,7 @@ const folha = (l: number, a: number) => {
 
 export const Mesa = () => {
   const raiz = useRef<THREE.Group>(null);
-  const luz = useRef<THREE.DirectionalLight>(null);
+  const luz = useRef<THREE.SpotLight>(null);
   const pecas = useMemo(() => {
     const papel = new THREE.MeshPhysicalMaterial({ map: cartao(), roughness: 0.78, envMapIntensity: 0.34 });
     const aco = acoPolido();
@@ -40,6 +40,7 @@ export const Mesa = () => {
       aco: acoPolido(),
       lente: lente(0.172, 0.014, 0.01, 64),
       vidro: new THREE.MeshPhysicalMaterial({ roughness: 0.02, transmission: 1, thickness: 0.06, ior: 1.6, envMapIntensity: 0.6 }),
+      janela: luzDeJanela(),
       alvo: new THREE.Object3D(),
     };
   }, []);
@@ -60,23 +61,22 @@ export const Mesa = () => {
   return (
     <>
       <primitive object={pecas.alvo} position={[LUGAR.x, MESA_Y, LUGAR.z]} />
-      <directionalLight
+      <spotLight
         ref={luz}
         target={pecas.alvo}
-        position={[LUGAR.x - 4.6, MESA_Y + 5.6, LUGAR.z - 2.4]}
-        intensity={2.9}
-        color="#fff6ea"
+        position={[LUGAR.x - 5.4, MESA_Y + 5, LUGAR.z - 3.2]}
+        intensity={300}
+        color="#fff3e2"
+        angle={0.62}
+        penumbra={0.9}
+        map={pecas.janela}
         castShadow
         shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
-        shadow-radius={quality === 'high' ? 5 : 3}
-        shadow-bias={-0.0004}
+        shadow-radius={quality === 'high' ? 4 : 2}
+        shadow-bias={-0.0003}
         shadow-normalBias={0.004}
-        shadow-camera-left={-2.4}
-        shadow-camera-right={2.4}
-        shadow-camera-top={2.4}
-        shadow-camera-bottom={-2.4}
-        shadow-camera-near={1}
-        shadow-camera-far={14}
+        shadow-camera-near={3}
+        shadow-camera-far={16}
       />
       <group ref={raiz}>
         <RoundedBox args={[26, 0.4, 13]} radius={0.06} smoothness={4} position={[0, MESA_Y - 0.2, 10]} material={pecas.tampo} receiveShadow />

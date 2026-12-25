@@ -89,8 +89,10 @@ export const Maestro = () => {
       const le = trecho(e, 0.86, 1);
       const fim = LINHAS[retrato ? 3 : 6];
       const x = mistura(mistura(inicio.x, abertura.x, alinha), 0, le);
-      const y = mistura(mistura(inicio.y, abertura.y, alinha), fim.y + (retrato ? 0.4 : 1.15), le);
-      atual.pos.set(x, y, mistura(20, retrato ? 9.4 : Math.min(11.2, 10.6 * Math.max(1, 1.55 / aspecto)), cruza));
+      const y = mistura(mistura(inicio.y, abertura.y, alinha), fim.y + (retrato ? 1.4 : 1.15), le);
+      // Em tela de pé, dá um passo atrás no fim para as linhas caberem inteiras.
+      const recua = retrato ? trecho(e, 0.93, 1) * 9 : 0;
+      atual.pos.set(x, y, recua + mistura(20, retrato ? 9.4 : Math.min(11.2, 10.6 * Math.max(1, 1.55 / aspecto)), cruza));
       atual.olhar.set(x, y, 0);
     }
 

@@ -87,7 +87,8 @@ export const materialParede = () =>
       uniform float uDesfoque;
       ${PAREDE_GLSL}
       void main() {
-        gl_FragColor = vec4(paredeDesfocada(vP, uDesfoque, ${alta ? 44 : 22}) + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.014, 1.0);
+        float grao = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+        gl_FragColor = vec4(paredeDesfocada(vP, uDesfoque, ${alta ? 44 : 22}) * (1.0 + grao * 0.022), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -153,7 +154,7 @@ export const aplicarOptica = (material: THREE.MeshPhysicalMaterial, optica: Opti
           vec3 dir = normalize(vMundo - cameraPosition);
           float k = length((vMundo - uCentro).xy) / uRaio;
           vec3 visto;
-          #define AMOSTRA(i) paredeDesfocada(raioNaParede(dir, i), uTurvo, ${alta ? 16 : 9})
+          #define AMOSTRA(i) paredeDesfocada(raioNaParede(dir, i), uTurvo + smoothstep(0.89, 0.97, k) * 0.32, ${alta ? 16 : 9})
           visto.r = AMOSTRA(1.0 - uDispersao).r;
           visto.g = AMOSTRA(1.0).g;
           visto.b = AMOSTRA(1.0 + uDispersao).b;
