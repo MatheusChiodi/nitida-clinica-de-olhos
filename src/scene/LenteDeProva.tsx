@@ -79,6 +79,10 @@ export const LenteDeProva = () => {
     const k = (cam.z - PLANO_LENTE) / cam.z;
     alvo.set(cam.x + (wx - cam.x) * k, cam.y + (wy - cam.y) * k, PLANO_LENTE + 0.7);
 
+    // O aro nunca passa por cima do menu.
+    const altura = (cam.alturaVisivel * (cam.z - alvo.z)) / cam.z;
+    alvo.y = Math.min(alvo.y, cam.y + altura * (0.5 - 72 / window.innerHeight) - RAIO_LENTE - 0.14);
+
     const encaixe = trecho(abertura, 0.5, 0.98);
     alvo.x = mistura(alvo.x, estado.abertura.x, encaixe);
     alvo.y = mistura(alvo.y, estado.abertura.y, encaixe);

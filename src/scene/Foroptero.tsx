@@ -12,7 +12,7 @@ const FRENTE = 0.16;
 /** Grau, aumento e desfoque de cada abertura. A zero fica vazia para a lente de prova. */
 const LENTES = [
   { grau: '0,00', potencia: 0, turvo: 0 },
-  { grau: '+2,00', potencia: 0.075, turvo: 0.36 },
+  { grau: '+2,00', potencia: 0.075, turvo: 0.25 },
   { grau: '−0,75', potencia: 0.028, turvo: 0.15 },
   { grau: '−1,25', potencia: 0.012, turvo: 0 },
   { grau: '−2,00', potencia: -0.03, turvo: 0.3 },

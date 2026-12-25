@@ -142,10 +142,10 @@ export const Maestro = () => {
     const naMesa = p.otica > 0 || p.agenda > 0;
     parede.uDesfoque.value = naMesa
       ? 0.6
-      : mistura(mistura(0.46, 0.34, trecho(e, 0.1, 0.6)), 0, trecho(e, 0.72, 0.88));
+      : mistura(mistura(0.31, 0.28, trecho(e, 0.1, 0.6)), 0, trecho(e, 0.72, 0.88));
     if (naMesa) estado.foco.copy(p.agenda > 0.5 ? estado.lenteOculos : LUGAR).setY(naMesa && p.otica < 0.6 && p.agenda === 0 ? estado.lenteOculos.y : LUGAR.y);
     else estado.foco.set(camera.position.x, camera.position.y, mistura(12, 0, trecho(e, 0.76, 0.88)));
-    estado.bokeh = naMesa ? 3 : 1.6;
+    estado.bokeh = naMesa ? 3 : 1;
 
     // Máquina sem fôlego: baixa a resolução uma vez, em vez de engasgar na rolagem.
     if (ritmo.continuo && !ritmo.reduzido && !estado.direto && dt < 0.25) {

@@ -8,7 +8,7 @@ const alta = quality === 'high';
 export const parede = {
   uQuadro: { value: null as THREE.Texture | null },
   uDensidade: { value: 200 },
-  uDesfoque: { value: 0.45 },
+  uDesfoque: { value: 0.31 },
 };
 
 export const prepararParede = (maxAnisotropia: number) => {

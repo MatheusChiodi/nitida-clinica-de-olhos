@@ -109,7 +109,7 @@ main, .rodape { position: relative; z-index: 1; }
 .com3d .exame { height: 560svh; }
 .com3d .exame-palco { position: sticky; top: 0; height: 100svh; }
 .com3d .exame-textos {
-  position: absolute; left: var(--margem); bottom: clamp(32px, 12vh, 120px); width: min(29vw, 440px);
+  position: absolute; left: var(--margem); bottom: clamp(32px, 12vh, 120px); width: min(27vw, 400px);
 }
 .com3d .exame-textos ol { display: grid; align-items: start; }
 .com3d .exame-textos { transition: opacity 0.4s, translate 0.5s; }
